@@ -152,6 +152,7 @@ def load_session() -> InMemoryChatMessageHistory:
             print(f"会话文件损坏，开启全新对话：{e}")
     return InMemoryChatMessageHistory()
 
+# 优化RAG召回策略，降低幻觉
 # 创建Agent
 tools = [search_handbook,get_weather,get_current_time,calculate]
 
