@@ -1,0 +1,27 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "广州今天天气怎么样？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "28933ce3-02c6-40b6-97c0-324d74041269"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "广州今天天气晴朗，当前气温30°C，湿度71%，体感会有点闷热，出门注意防晒补水哦。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]

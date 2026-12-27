@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280" />
+<title>AI 智能对话助手</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238478B4'/%3E%3Ctext x='16' y='22' font-size='15' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EAI%3C/text%3E%3C/svg%3E" />
+<!-- TailwindCSS 3 -->
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<!-- Font Awesome 图标 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#F8F7FC', 100: '#F1EEF9', 200: '#E5E0F2', 300: '#D5CEEC',
+            400: '#BCB3DF', 500: '#A198CC', 600: '#8478B4', 700: '#6E639C',
+            800: '#5A5182', 900: '#4A436B'
+          },
+          canvas: '#F7F5FB'
+        },
+        boxShadow: {
+          soft: '0 2px 10px rgba(110, 99, 156, 0.06)',
+          card: '0 4px 18px rgba(110, 99, 156, 0.08)',
+          pop: '0 8px 28px rgba(110, 99, 156, 0.16)'
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+    background: #F7F5FB;
+  }
+  /* 侧边栏渐变底色 */
+  .sidebar-bg { background: linear-gradient(180deg, #F5F2FB 0%, #EFEAF8 55%, #E9E3F5 100%); }
+  /* 品牌渐变 */
+  .brand-gradient { background: linear-gradient(135deg, #9C93C9 0%, #8478B4 100%); }
+  .user-bubble { background: linear-gradient(135deg, #928AC0 0%, #8478B4 100%); }
+
+  /* 滚动条 */
+  .scroll-area::-webkit-scrollbar { width: 8px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: #DCD6EE; border-radius: 8px; }
+  .scroll-area::-webkit-scrollbar-thumb:hover { background: #C9C1E4; }
+
+  /* 打字动画 */
+  @keyframes bounceDot {
+    0%, 80%, 100% { transform: translateY(0); opacity: .45; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+  .dot { animation: bounceDot 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: .15s; }
+  .dot:nth-child(3) { animation-delay: .3s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-in { animation: fadeUp .25s ease-out; }
+
+  /* 流式打字机光标 */
+  @keyframes caretBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .caret {
+    display: inline-block; width: 7px; height: 15px; margin-left: 3px;
+    vertical-align: -2px; border-radius: 2px; background: #8478B4;
+    animation: caretBlink 1s steps(1) infinite;
+  }
+
+  /* Markdown 基础样式 */
+  .md { line-height: 1.75; word-break: break-word; }
+  .md > *:first-child { margin-top: 0; }
+  .md > *:last-child { margin-bottom: 0; }
+  .md h1, .md h2, .md h3, .md h4 { font-weight: 600; color: #4A436B; margin: 14px 0 8px; }
+  .md h1 { font-size: 18px; }
+  .md h2 { font-size: 16px; }
+  .md h3, .md h4 { font-size: 15px; }
+  .md p { margin: 8px 0; }
+  .md ul, .md ol { margin: 8px 0; padding-left: 20px; }
+  .md ul { list-style: disc; }
+  .md ol { list-style: decimal; }
+  .md li { margin: 4px 0; }
+  .md strong { font-weight: 600; color: #4A436B; }
+  .md code {
+    background: #F1EEF9; color: #6E639C; padding: 1px 6px;
+    border-radius: 6px; font-size: 13px;
+    font-family: Consolas, Monaco, 'Courier New', monospace;
+  }
+  .md pre {
+    background: #F8F7FC; border: 1px solid #E5E0F2; border-radius: 12px;
+    padding: 12px 14px; margin: 10px 0; overflow-x: auto;
+  }
+  .md pre code { background: transparent; padding: 0; color: #4A436B; }
+  .md blockquote {
+    border-left: 3px solid #D5CEEC; padding: 2px 12px; margin: 10px 0;
+    color: #6E639C; background: #FAF9FD; border-radius: 0 8px 8px 0;
+  }
+  textarea { resize: none; }
+  textarea:focus { outline: none; }
+</style>
+</head>
+
+<body class="h-screen overflow-hidden text-slate-700">
+<div class="flex h-screen">
+
+  <!-- ==================== 左侧侧边栏 ==================== -->
+  <aside class="sidebar-bg w-[272px] shrink-0 flex flex-col border-r border-brand-200/70">
+    <!-- 顶部：logo + 新建会话 -->
+    <div class="px-5 pt-6 pb-4">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl brand-gradient shadow-soft flex items-center justify-center text-white">
+            <i class="fa-solid fa-wand-magic-sparkles text-[15px]"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="text-[15px] font-semibold text-brand-900 tracking-wide">紫枢 AI</div>
+            <div class="text-[11px] text-brand-700/60">智能体对话平台</div>
+          </div>
+        </div>
+      </div>
+      <button id="newSessionBtn"
+        class="w-full h-10 rounded-xl brand-gradient text-white text-[13.5px] font-medium shadow-soft
+               hover:shadow-pop hover:brightness-105 active:scale-[.985] transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus text-[12px]"></i>
+        新建会话
+      </button>
+    </div>
+
+    <!-- 会话历史列表 -->
+    <div class="px-5 pt-1 pb-2 flex items-center justify-between">
+      <span class="text-[11.5px] font-medium text-brand-700/60 tracking-wider">历史会话</span>
+      <span id="sessionCount" class="text-[11px] text-brand-700/40">0</span>
+    </div>
+    <nav id="sessionList" class="flex-1 overflow-y-auto scroll-area px-3 pb-4 space-y-1"></nav>
+
+    <!-- 底部：使用指南 -->
+    <div class="px-5 py-4 border-t border-brand-200/60">
+      <button id="guideBtn"
+        class="w-full flex items-center gap-2 text-[12.5px] text-brand-700/70 hover:text-brand-800 transition-colors">
+        <i class="fa-regular fa-circle-question text-[13px]"></i>
+        <span class="underline underline-offset-4 decoration-brand-300">使用指南</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 右侧主聊天区域 ==================== -->
+  <main class="flex-1 min-w-0 flex flex-col bg-canvas">
+
+    <!-- 顶部 AI 角色标题栏 -->
+    <header class="h-[68px] shrink-0 px-8 flex items-center justify-between bg-white/70 backdrop-blur border-b border-brand-200/70">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl brand-gradient shadow-soft flex items-center justify-center text-white">
+          <i class="fa-solid fa-robot text-[16px]"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[15px] font-semibold text-slate-700">AI 智能体助手</div>
+          <div class="text-[11.5px] text-slate-400 mt-0.5">知识库检索 · 实时天气 · 时间查询 · 数学运算</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="statusBadge"
+          class="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11.5px] bg-brand-50 text-brand-700 border border-brand-200">
+          <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
+          <span id="statusText">连接中…</span>
+        </span>
+        <button id="clearBtn" title="清空当前会话"
+          class="w-9 h-9 rounded-xl border border-brand-200 bg-white text-brand-700/70 hover:text-brand-800 hover:bg-brand-50 transition-colors">
+          <i class="fa-regular fa-trash-can text-[13px]"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 聊天消息滚动容器 -->
+    <div id="chatScroll" class="flex-1 overflow-y-auto scroll-area">
+      <div id="messageList" class="max-w-[820px] mx-auto px-8 py-7 space-y-6"></div>
+    </div>
+
+    <!-- 底部固定输入区域 -->
+    <div class="shrink-0 px-8 pb-3 pt-4 bg-gradient-to-t from-canvas via-canvas to-transparent">
+      <div class="max-w-[820px] mx-auto">
+        <div class="bg-white rounded-2xl border border-brand-200/80 shadow-card px-4 pt-3 pb-3 transition-shadow focus-within:shadow-pop focus-within:border-brand-300">
+          <!-- 附件区 -->
+          <div id="attachBar" class="hidden flex-wrap gap-2 mb-2"></div>
+          <!-- 上方两个小图标按钮 -->
+          <div class="flex items-center gap-1 mb-1">
+            <button id="imageBtn" title="上传图片"
+              class="w-8 h-8 rounded-lg text-brand-700/60 hover:text-brand-800 hover:bg-brand-50 transition-colors">
+              <i class="fa-regular fa-image text-[14px]"></i>
+            </button>
+            <button id="fileBtn" title="上传文件"
+              class="w-8 h-8 rounded-lg text-brand-700/60 hover:text-brand-800 hover:bg-brand-50 transition-colors">
+              <i class="fa-regular fa-file-lines text-[14px]"></i>
+            </button>
+            <input id="imageInput" type="file" accept="image/*" multiple class="hidden" />
+            <input id="fileInput" type="file" multiple class="hidden" />
+          </div>
+          <!-- 输入框 + 发送按钮 -->
+          <div class="flex items-end gap-3">
+            <textarea id="input" rows="1"
+              placeholder="请输入你的问题，向智能体提问"
+              class="flex-1 max-h-[160px] py-2 text-[14px] leading-6 text-slate-700 placeholder:text-slate-400 bg-transparent"></textarea>
+            <button id="sendBtn"
+              class="w-11 h-11 shrink-0 rounded-full brand-gradient text-white shadow-soft
+                     hover:shadow-pop hover:brightness-105 active:scale-95 transition-all
+                     flex items-center justify-center disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none">
+              <i class="fa-solid fa-paper-plane text-[14px]"></i>
+            </button>
+          </div>
+        </div>
+        <!-- 底部声明 -->
+        <p class="text-center text-[11.5px] text-slate-400/90 mt-2.5 mb-0.5">AI生成内容仅供参考，请理性甄别信息</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== 使用指南弹窗 ==================== -->
+<div id="guideModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-brand-900/25 backdrop-blur-[2px]">
+  <div class="w-[520px] bg-white rounded-2xl shadow-pop border border-brand-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-brand-100 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-brand-800 font-semibold text-[15px]">
+        <i class="fa-regular fa-circle-question"></i> 使用指南
+      </div>
+      <button id="guideClose" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-brand-50 hover:text-brand-700 transition-colors">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="px-6 py-5 text-[13.5px] text-slate-600 space-y-3 leading-relaxed">
+      <p>本智能体基于 LangChain Agent，会先思考再行动，自动决定是否调用工具：</p>
+      <ul class="space-y-2 pl-1">
+        <li><i class="fa-solid fa-book-open text-brand-600 w-5"></i><b class="text-slate-700">知识库检索</b>：<span class="text-slate-500">「token 是什么？」</span></li>
+        <li><i class="fa-solid fa-cloud-sun text-brand-600 w-5"></i><b class="text-slate-700">实时天气</b>：<span class="text-slate-500">「广州今天天气怎么样？」</span></li>
+        <li><i class="fa-regular fa-clock text-brand-600 w-5"></i><b class="text-slate-700">时间查询</b>：<span class="text-slate-500">「现在几点了？」</span></li>
+        <li><i class="fa-solid fa-calculator text-brand-600 w-5"></i><b class="text-slate-700">数学运算</b>：<span class="text-slate-500">「1015*1205 等于多少？」</span></li>
+      </ul>
+      <p class="text-slate-400 text-[12.5px] pt-1 border-t border-brand-100">
+        输入框支持 Enter 发送、Shift + Enter 换行；左侧可新建或切换会话，每个会话拥有独立上下文记忆。
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ *  AI 智能对话助手 —— 前端逻辑（原生 JS）
+ *  - 默认连接 FastAPI 后端，走 SSE 流式接口 /api/chat/stream，实现打字机逐字输出
+ *  - 三级降级：SSE 流式 → 非流式 /api/chat → 本地模拟回复（保证纯静态也能演示）
+ * ============================================================ */
+const API_BASE = '';                 // 与后端同源；若分离部署可改为 'http://127.0.0.1:8000'
+const MOCK_DELAY = 800;              // 本地模拟回复延迟（毫秒）
+
+const state = {
+  online: false,                     // 后端是否可用
+  sessions: [],                      // [{ id, messages: [{role, content, time}] }]
+  currentId: null,
+  pendingFiles: [],                  // 待发送附件
+  sending: false,
+  seq: 0                             // 会话编号计数
+};
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  sessionList: $('sessionList'), sessionCount: $('sessionCount'),
+  chatScroll: $('chatScroll'), messageList: $('messageList'),
+  input: $('input'), sendBtn: $('sendBtn'), newSessionBtn: $('newSessionBtn'),
+  clearBtn: $('clearBtn'), statusText: $('statusText'), statusDot: $('statusDot'),
+  statusBadge: $('statusBadge'), attachBar: $('attachBar'),
+  imageBtn: $('imageBtn'), fileBtn: $('fileBtn'),
+  imageInput: $('imageInput'), fileInput: $('fileInput'),
+  guideBtn: $('guideBtn'), guideModal: $('guideModal'), guideClose: $('guideClose')
+};
+
+/* ---------------- 工具函数 ---------------- */
+const nowTime = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+const escapeHtml = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/** 轻量 Markdown 渲染：标题 / 有序无序列表 / 引用 / 粗体 / 行内代码 / 代码块 / 换行 */
+function renderMarkdown(src) {
+  const text = String(src ?? '').replace(/\r\n/g, '\n');
+  const blocks = text.split(/```/);
+  let html = '';
+
+  blocks.forEach((block, index) => {
+    if (index % 2 === 1) {                                   // 代码块
+      const body = block.replace(/^[a-zA-Z0-9_+-]*\n/, '');
+      html += `<pre><code>${escapeHtml(body.replace(/\n$/, ''))}</code></pre>`;
+      return;
+    }
+    const lines = block.split('\n');
+    let buffer = [];                                          // 累积普通行
+    let listTag = null;                                       // ul / ol
+
+    const flushParagraph = () => {
+      if (!buffer.length) return;
+      html += `<p>${inline(buffer.join('<br/>'))}</p>`;
+      buffer = [];
+    };
+    const closeList = () => { if (listTag) { html += `</${listTag}>`; listTag = null; } };
+
+    lines.forEach((raw) => {
+      const line = raw.trimEnd();
+      if (!line.trim()) { flushParagraph(); closeList(); return; }
+
+      const heading = line.match(/^(#{1,4})\s+(.*)$/);
+      const ul = line.match(/^\s*[-*+]\s+(.*)$/);
+      const ol = line.match(/^\s*\d+[.、．)）]\s*(.*)$/);
+      const quote = line.match(/^>\s?(.*)$/);
+
+      if (heading) {
+        flushParagraph(); closeList();
+        const level = Math.min(heading[1].length, 4);
+        html += `<h${level}>${inline(heading[2])}</h${level}>`;
+      } else if (ul) {
+        flushParagraph();
+        if (listTag !== 'ul') { closeList(); html += '<ul>'; listTag = 'ul'; }
+        html += `<li>${inline(ul[1])}</li>`;
+      } else if (ol) {
+        flushParagraph();
+        if (listTag !== 'ol') { closeList(); html += '<ol>'; listTag = 'ol'; }
+        html += `<li>${inline(ol[1])}</li>`;
+      } else if (quote) {
+        flushParagraph(); closeList();
+        html += `<blockquote>${inline(quote[1])}</blockquote>`;
+      } else if (/^\s*(-{3,}|_{3,}|\*{3,})\s*$/.test(line)) {
+        flushParagraph(); closeList();
+        html += '<hr class="my-3 border-brand-100"/>';
+      } else {
+        closeList(); buffer.push(line);
+      }
+    });
+    flushParagraph(); closeList();
+  });
+  return html;
+}
+
+/** 行内语法：**粗体**、`行内代码`、*斜体* */
+function inline(str) {
+  return escapeHtml(str)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+}
+
+const currentSession = () => state.sessions.find((s) => s.id === state.currentId);
+
+/* ---------------- 后端状态探测 ---------------- */
+async function probeBackend() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch(API_BASE + '/api/health', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    state.online = data.status === 'ok';
+  } catch (e) {
+    state.online = false;
+  }
+  renderStatus();
+  return state.online;
+}
+
+function renderStatus() {
+  if (state.online) {
+    els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+    els.statusText.textContent = '已连接服务端';
+    els.statusBadge.className = 'inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11.5px] bg-emerald-50 text-emerald-700 border border-emerald-200';
+  } else {
+    els.statusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+    els.statusText.textContent = '本地模拟模式';
+    els.statusBadge.className = 'inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11.5px] bg-amber-50 text-amber-700 border border-amber-200';
+  }
+}
+
+/* ---------------- 侧边栏渲染 ---------------- */
+function renderSessions() {
+  els.sessionCount.textContent = state.sessions.length;
+  els.sessionList.innerHTML = state.sessions.map((s) => {
+    const active = s.id === state.currentId;
+    const last = s.messages.filter((m) => m.role === 'user').slice(-1)[0];
+    const preview = last ? escapeHtml(last.content.slice(0, 14)) : '暂无对话';
+    return `
+      <button data-id="${escapeHtml(s.id)}"
+        class="session-item w-full text-left px-3 py-2.5 rounded-xl transition-colors flex items-start gap-2.5
+               ${active ? 'bg-white shadow-soft border border-brand-200' : 'border border-transparent hover:bg-white/70'}">
+        <i class="fa-regular ${active ? 'fa-message text-brand-600' : 'fa-comment-dots text-brand-400'} text-[13px] mt-[3px]"></i>
+        <span class="min-w-0 flex-1">
+          <span class="block text-[13px] truncate ${active ? 'text-brand-900 font-medium' : 'text-slate-600'}">${escapeHtml(s.id)}</span>
+          <span class="block text-[11px] text-slate-400 truncate mt-0.5">${preview}</span>
+        </span>
+      </button>`;
+  }).join('');
+
+  els.sessionList.querySelectorAll('.session-item').forEach((btn) => {
+    btn.addEventListener('click', () => switchSession(btn.dataset.id));
+  });
+}
+
+/* ---------------- 消息区渲染 ---------------- */
+function emptyStateHtml() {
+  return `
+    <div id="emptyState" class="flex flex-col items-center justify-center py-24 select-none">
+      <div class="w-16 h-16 rounded-2xl brand-gradient shadow-card flex items-center justify-center text-white mb-5">
+        <i class="fa-solid fa-robot text-[26px]"></i>
+      </div>
+      <div class="text-[17px] font-semibold text-slate-700">我是你的 AI 智能体助手</div>
+      <p class="text-[13px] text-slate-400 mt-2 mb-6">可以帮你查 AI 基础概念、看天气、问时间、做计算</p>
+      <div class="flex flex-wrap justify-center gap-2.5 max-w-[560px]">
+        ${[
+          { icon: 'fa-book-open', text: 'token 是什么？' },
+          { icon: 'fa-cloud-sun', text: '广州今天天气怎么样？' },
+          { icon: 'fa-clock', text: '现在几点了？' },
+          { icon: 'fa-calculator', text: '1015*1205 等于多少？' }
+        ].map((q) => `
+          <button data-q="${escapeHtml(q.text)}"
+            class="quick-ask h-9 px-4 rounded-full bg-white border border-brand-200 text-[12.5px] text-brand-700
+                   hover:bg-brand-50 hover:border-brand-300 shadow-soft transition-colors flex items-center gap-2">
+            <i class="fa-solid ${q.icon} text-[11px]"></i>${escapeHtml(q.text)}
+          </button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function userBubbleHtml(msg) {
+  return `
+    <div class="flex justify-end msg-in">
+      <div class="max-w-[78%]">
+        <div class="user-bubble text-white text-[14px] leading-[1.75] rounded-2xl rounded-tr-md px-4 py-2.5 shadow-soft whitespace-pre-wrap break-words">${escapeHtml(msg.content)}</div>
+        <div class="text-[11px] text-slate-400 text-right mt-1.5 pr-1">${escapeHtml(msg.time || '')}</div>
+      </div>
+    </div>`;
+}
+
+function aiBubbleHtml(msg, index) {
+  return `
+    <div class="flex gap-3 msg-in">
+      <div class="w-8 h-8 shrink-0 rounded-lg brand-gradient shadow-soft flex items-center justify-center text-white mt-1">
+        <i class="fa-solid fa-robot text-[13px]"></i>
+      </div>
+      <div class="max-w-[78%] min-w-0">
+        <div class="bg-white border border-brand-200/70 rounded-2xl rounded-tl-md px-4 py-3 shadow-soft">
+          <div class="md text-[14px] text-slate-600">${renderMarkdown(msg.content)}</div>
+        </div>
+        <div class="flex items-center gap-3 mt-1.5 pl-1">
+          <span class="text-[11px] text-slate-400">${escapeHtml(msg.time || '')}</span>
+          <button data-copy="${index}" class="copy-btn text-[11px] text-slate-400 hover:text-brand-700 transition-colors">
+            <i class="fa-regular fa-copy"></i> 复制
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMessages() {
+  const session = currentSession();
+  const list = session ? session.messages : [];
+  if (!list.length) {
+    els.messageList.innerHTML = emptyStateHtml();
+    bindQuickAsk();
+    return;
+  }
+  els.messageList.innerHTML = list.map((m, i) =>
+    m.role === 'user' ? userBubbleHtml(m) : aiBubbleHtml(m, i)
+  ).join('');
+
+  els.messageList.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const msg = list[Number(btn.dataset.copy)];
+      navigator.clipboard?.writeText(msg.content).then(() => {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> 已复制';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> 复制'; }, 1500);
+      });
+    });
+  });
+}
+
+function bindQuickAsk() {
+  els.messageList.querySelectorAll('.quick-ask').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      els.input.value = btn.dataset.q;
+      autoGrow();
+      sendMessage();
+    });
+  });
+}
+
+/* ---------------- 流式打字机气泡 ---------------- */
+const live = { bubble: null, text: '', streaming: false, frame: 0 };
+
+/** 复制按钮通用逻辑 */
+function copyText(btn, content) {
+  navigator.clipboard?.writeText(content).then(() => {
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> 已复制';
+    setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> 复制'; }, 1500);
+  });
+}
+
+/** 创建一条「生成中」的 AI 气泡：先显示三点动画，收到首片后替换为正文 + 光标 */
+function createLiveBubble() {
+  const wrap = document.createElement('div');
+  wrap.className = 'flex gap-3 msg-in';
+  wrap.innerHTML = `
+    <div class="w-8 h-8 shrink-0 rounded-lg brand-gradient shadow-soft flex items-center justify-center text-white mt-1">
+      <i class="fa-solid fa-robot text-[13px]"></i>
+    </div>
+    <div class="max-w-[78%] min-w-0">
+      <div class="bg-white border border-brand-200/70 rounded-2xl rounded-tl-md px-4 py-3 shadow-soft">
+        <div class="md text-[14px] text-slate-600">
+          <span class="flex items-center gap-1.5 py-1">
+            <span class="dot w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+            <span class="dot w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+            <span class="dot w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 mt-1.5 pl-1">
+        <span class="live-time text-[11px] text-slate-400"></span>
+        <span class="live-state text-[11px] text-brand-600/70"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>正在生成…</span>
+      </div>
+    </div>`;
+  document.getElementById('emptyState')?.remove();
+  els.messageList.appendChild(wrap);
+
+  live.bubble = {
+    root: wrap,
+    md: wrap.querySelector('.md'),
+    time: wrap.querySelector('.live-time'),
+    stateEl: wrap.querySelector('.live-state')
+  };
+  live.text = '';
+  live.streaming = true;
+  scrollToBottom();
+  return live.bubble;
+}
+
+/** 节流渲染：每帧最多重绘一次 Markdown，避免逐字重排造成卡顿 */
+function setLiveText(text, streaming) {
+  live.text = text;
+  live.streaming = streaming !== false;
+  if (live.frame) return;
+  live.frame = requestAnimationFrame(() => {
+    live.frame = 0;
+    if (!live.bubble) return;
+    live.bubble.md.innerHTML = renderMarkdown(live.text) + (live.streaming ? '<span class="caret"></span>' : '');
+  });
+}
+
+/** 结束流式：强制渲染最终内容、去掉光标与「正在生成」，并挂上复制按钮 */
+function finishLiveBubble(finalText) {
+  if (live.frame) { cancelAnimationFrame(live.frame); live.frame = 0; }
+  const bubble = live.bubble;
+  live.streaming = false;
+  live.text = finalText;
+  live.bubble = null;
+  if (!bubble) return null;
+
+  bubble.md.innerHTML = renderMarkdown(finalText);
+  bubble.time.textContent = nowTime();
+  bubble.stateEl.remove();
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn text-[11px] text-slate-400 hover:text-brand-700 transition-colors';
+  btn.innerHTML = '<i class="fa-regular fa-copy"></i> 复制';
+  btn.addEventListener('click', () => copyText(btn, finalText));
+  bubble.time.after(btn);
+  return bubble;
+}
+
+/** 本地模拟「打字机」效果（后端不可用或降级时使用） */
+async function typewriterMock(fullText) {
+  const step = 2;
+  for (let i = 0; i < fullText.length; i += step) {
+    await new Promise((r) => setTimeout(r, 16));
+    setLiveText(fullText.slice(0, i + step), true);
+    scrollToBottom();
+  }
+}
+
+/**
+ * SSE 流式请求后端（POST + fetch 流式读取，EventSource 只支持 GET 所以不用它）
+ * 事件格式：data: {"type":"text","text":"截至当前的完整内容"}\n\n
+ */
+async function streamFromBackend(sessionId, message, onText) {
+  let res;
+  try {
+    res = await fetch(API_BASE + '/api/chat/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, message })
+    });
+  } catch (e) {
+    throw { noData: true };                       // 网络层失败，交由上层降级
+  }
+  if (!res.ok || !res.body) throw { noData: true };
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+  let acc = '';
+  try {
+    while (true) {
+      let step;
+      try {
+        step = await reader.read();
+      } catch (e) {
+        throw { partial: acc };                   // 中途断开，保留已生成内容
+      }
+      if (step.done) break;
+      buffer += decoder.decode(step.value, { stream: true });
+
+      let idx;
+      while ((idx = buffer.indexOf('\n\n')) !== -1) {
+        const block = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        const line = block.split('\n').find((l) => l.startsWith('data:'));
+        if (!line) continue;
+        let evt;
+        try {
+          evt = JSON.parse(line.slice(5).trim());
+        } catch (e) {
+          continue;                                // 非法分片直接跳过
+        }
+        if (evt.type === 'text') {
+          acc = evt.text || '';
+          onText(acc);
+        } else if (evt.type === 'error') {
+          throw { partial: acc, message: evt.message || '生成失败' };
+        } else if (evt.type === 'done') {
+          if (evt.answer) acc = evt.answer;
+          return acc;
+        }
+      }
+    }
+    return acc;
+  } finally {
+    try { reader.cancel(); } catch (e) { /* 流已结束，忽略 */ }
+  }
+}
+
+/** 非流式兜底请求（流式接口不可用时使用） */
+async function requestOnce(sessionId, message) {
+  const res = await fetch(API_BASE + '/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: sessionId, message })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  return data.answer || '';
+}
+
+function scrollToBottom(smooth) {
+  requestAnimationFrame(() => {
+    els.chatScroll.scrollTo({ top: els.chatScroll.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  });
+}
+
+/* ---------------- 会话操作 ---------------- */
+/** 从已有会话 ID 中同步编号，避免刷新页面后编号回退导致重名 */
+function syncSeqFromIds(ids) {
+  ids.forEach((id) => {
+    const m = String(id).match(/^会话-(\d+)$/);
+    if (m) state.seq = Math.max(state.seq, Number(m[1]));
+  });
+}
+
+function nextSessionId() {
+  let id;
+  do {
+    state.seq += 1;
+    id = `会话-${String(state.seq).padStart(3, '0')}`;
+  } while (state.sessions.some((s) => s.id === id));   // 与已有会话去重
+  return id;
+}
+
+/** 后端可用时，拉取服务端已有的会话列表，实现刷新后仍然保留历史会话 */
+async function syncSessionsFromBackend() {
+  try {
+    const res = await fetch(API_BASE + '/api/sessions');
+    if (!res.ok) return false;
+    const list = await res.json();
+    const ids = list.map((s) => s.session_id)
+      .filter((id) => id !== 'default')      // 默认会话由后端内部使用，不在侧边栏展示
+      .sort()
+      .reverse();                            // 新建的会话排在最上面
+    syncSeqFromIds(ids);
+    if (!ids.length) return false;
+    state.sessions = ids.map((id) => ({ id, messages: [] }));
+    state.currentId = ids[0];
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function createSession(silent) {
+  const id = nextSessionId();
+  state.sessions.unshift({ id, messages: [] });
+  state.currentId = id;
+  renderSessions();
+  renderMessages();
+  if (state.online) {
+    try {
+      await fetch(API_BASE + '/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: id })
+      });
+    } catch (e) { /* 失败不影响前端使用 */ }
+  }
+  if (!silent) {
+    await loadRemoteHistory(id);
+    els.input.focus();
+  }
+}
+
+async function switchSession(id) {
+  if (id === state.currentId) return;
+  state.currentId = id;
+  renderSessions();
+  renderMessages();
+  scrollToBottom();
+  await loadRemoteHistory(id);
+}
+
+/** 若后端可用，把该会话在服务端的历史同步过来（实现多轮记忆与重启恢复） */
+async function loadRemoteHistory(id) {
+  if (!state.online) return;
+  const session = state.sessions.find((s) => s.id === id);
+  if (!session) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/sessions/${encodeURIComponent(id)}/messages`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.message_count > 0) {
+      session.messages = data.messages.map((m) => ({ role: m.role, content: m.content, time: '' }));
+      if (state.currentId === id) { renderMessages(); scrollToBottom(); }
+      renderSessions();
+    }
+  } catch (e) { /* 忽略，保留本地数据 */ }
+}
+
+/* ---------------- 发送消息 ---------------- */
+async function sendMessage() {
+  const session = currentSession();
+  if (!session || state.sending) return;
+
+  let text = els.input.value.trim();
+  if (state.pendingFiles.length) {
+    const names = state.pendingFiles.map((f) => f.name).join('、');
+    text = (text ? text + '\n' : '') + `（已附带 ${state.pendingFiles.length} 个文件：${names}）`;
+  }
+  if (!text) return;
+
+  state.sending = true;
+  els.sendBtn.disabled = true;
+  els.input.value = '';
+  clearAttachments();
+  autoGrow();
+
+  session.messages.push({ role: 'user', content: text, time: nowTime() });
+  document.getElementById('emptyState')?.remove();
+  els.messageList.insertAdjacentHTML('beforeend', userBubbleHtml(session.messages[session.messages.length - 1]));
+  renderSessions();
+
+  // 直接插入「生成中」气泡，随后逐字填充
+  createLiveBubble();
+
+  let answerText = '';
+  if (state.online) {
+    try {
+      // 一级：SSE 流式
+      answerText = await streamFromBackend(session.id, text, (acc) => {
+        setLiveText(acc, true);
+        scrollToBottom();
+      });
+    } catch (e) {
+      if (e && e.partial) {
+        // 已收到部分内容后中断：保留已生成内容并标注
+        answerText = e.partial + `\n\n> 生成中断：${e.message || '连接异常'}`;
+      } else {
+        // 二级：退回非流式接口；三级：本地模拟
+        let fallbackText = '';
+        try {
+          fallbackText = await requestOnce(session.id, text);
+        } catch (e2) {
+          fallbackText = '';
+        }
+        if (fallbackText) {
+          answerText = fallbackText;
+        } else {
+          state.online = false;
+          answerText = mockAnswer(text);
+        }
+        await typewriterMock(answerText);          // 本地补一段打字机效果
+      }
+    }
+  } else {
+    await new Promise((r) => setTimeout(r, MOCK_DELAY));
+    answerText = mockAnswer(text);
+    await typewriterMock(answerText);
+  }
+
+  if (!answerText) answerText = '（服务端未返回内容）';
+
+  finishLiveBubble(answerText);
+  session.messages.push({ role: 'assistant', content: answerText, time: nowTime() });
+  renderSessions();
+  scrollToBottom(true);
+
+  state.sending = false;
+  els.sendBtn.disabled = false;
+  els.input.focus();
+  renderStatus();
+}
+
+/** 本地模拟回复（未连接后端时的兜底演示） */
+function mockAnswer(question) {
+  const tips = [
+    '> 当前为 **本地模拟模式**（未连接 FastAPI 服务端）。启动后端后即可获得真实 Agent 回复。',
+    '> 提示：当前是**离线演示回复**，启动后端服务后会自动切换为真实智能体。'
+  ];
+  const tip = tips[Math.floor(Math.random() * tips.length)];
+  return [
+    '### 收到你的问题',
+    '',
+    `你说的是：**${question.replace(/\s+/g, ' ').slice(0, 60)}**`,
+    '',
+    '这是一个前端模拟回复，主要用于演示界面交互效果。真实服务端接入后，Agent 会按下面的流程处理：',
+    '',
+    '1. 判断问题类型，决定是否调用工具',
+    '2. 需要时调用对应工具获取事实信息',
+    '3. 整合结果生成最终回答',
+    '',
+    '**可用工具**',
+    '- `search_handbook`：检索本地 AI 基础概念知识库',
+    '- `get_weather`：查询国内城市实时天气',
+    '- `get_current_time`：获取当前日期时间',
+    '- `calculate`：执行数学运算',
+    '',
+    tip
+  ].join('\n');
+}
+
+/* ---------------- 输入框 ---------------- */
+function autoGrow() {
+  els.input.style.height = 'auto';
+  els.input.style.height = Math.min(els.input.scrollHeight, 160) + 'px';
+}
+
+/* ---------------- 附件 ---------------- */
+function addFiles(files) {
+  Array.from(files).forEach((f) => state.pendingFiles.push(f));
+  renderAttachments();
+}
+function clearAttachments() { state.pendingFiles = []; renderAttachments(); }
+function renderAttachments() {
+  if (!state.pendingFiles.length) { els.attachBar.classList.add('hidden'); els.attachBar.innerHTML = ''; return; }
+  els.attachBar.classList.remove('hidden');
+  els.attachBar.className = 'flex flex-wrap gap-2 mb-2';
+  els.attachBar.innerHTML = state.pendingFiles.map((f, i) => `
+    <span class="inline-flex items-center gap-2 h-7 pl-2.5 pr-1.5 rounded-lg bg-brand-50 border border-brand-200 text-[12px] text-brand-700 max-w-[220px]">
+      <i class="fa-regular ${f.type.startsWith('image/') ? 'fa-image' : 'fa-file-lines'} text-[11px]"></i>
+      <span class="truncate">${escapeHtml(f.name)}</span>
+      <button data-i="${i}" class="remove-file w-5 h-5 rounded-md hover:bg-brand-100"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+    </span>`).join('');
+  els.attachBar.querySelectorAll('.remove-file').forEach((b) => {
+    b.addEventListener('click', () => { state.pendingFiles.splice(Number(b.dataset.i), 1); renderAttachments(); });
+  });
+}
+
+/* ---------------- 事件绑定 ---------------- */
+els.sendBtn.addEventListener('click', sendMessage);
+els.newSessionBtn.addEventListener('click', () => createSession(false));
+els.clearBtn.addEventListener('click', async () => {
+  const session = currentSession();
+  if (!session) return;
+  session.messages = [];
+  renderMessages(); renderSessions();
+  if (state.online) {
+    try { await fetch(`${API_BASE}/api/sessions/${encodeURIComponent(session.id)}`, { method: 'DELETE' }); }
+    catch (e) { /* 忽略 */ }
+  }
+});
+els.input.addEventListener('input', autoGrow);
+els.input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+});
+els.imageBtn.addEventListener('click', () => els.imageInput.click());
+els.fileBtn.addEventListener('click', () => els.fileInput.click());
+els.imageInput.addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+els.fileInput.addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+
+els.guideBtn.addEventListener('click', () => {
+  els.guideModal.classList.remove('hidden');
+  els.guideModal.classList.add('flex');
+});
+const closeGuide = () => { els.guideModal.classList.add('hidden'); els.guideModal.classList.remove('flex'); };
+els.guideClose.addEventListener('click', closeGuide);
+els.guideModal.addEventListener('click', (e) => { if (e.target === els.guideModal) closeGuide(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGuide(); });
+
+/* ---------------- 初始化 ---------------- */
+(async function init() {
+  renderStatus();
+  await probeBackend();
+
+  // 后端可用：先同步服务端会话列表（刷新后仍能看到历史会话与记忆）
+  if (state.online) await syncSessionsFromBackend();
+
+  // 没有任何会话时，自动创建一个空会话
+  if (!state.sessions.length) {
+    await createSession(true);
+  } else {
+    renderSessions();
+    renderMessages();
+    scrollToBottom();
+    await loadRemoteHistory(state.currentId);
+  }
+
+  // 定期探测后端状态，后端启动/恢复后自动切换为真实对话
+  setInterval(async () => {
+    const wasOnline = state.online;
+    await probeBackend();
+    if (!wasOnline && state.online) {
+      await syncSessionsFromBackend();
+      if (!state.sessions.length) await createSession(true);
+      else { renderSessions(); renderMessages(); await loadRemoteHistory(state.currentId); }
+    }
+  }, 15000);
+})();
+</script>
+</body>
+</html>

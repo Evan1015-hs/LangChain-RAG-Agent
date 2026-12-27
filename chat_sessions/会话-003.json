@@ -1,0 +1,27 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "今天广州是否会下雨？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "abb25fa8-2a78-4bc6-abe9-aef9c46e81cb"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "根据查询结果，广州当前天气为**晴**，温度28°C，湿度78%。\n\n从实时天气来看，目前并没有下雨的迹象。不过天气情况可能会变化，如果需要更精确的降雨预测（比如未来几小时是否会下雨），建议查看最新的天气预报应用获取详细的小时级预报。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]

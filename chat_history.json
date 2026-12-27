@@ -1,0 +1,52 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "现在几点？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "38a5c23d-9eda-45f0-8842-d46d97b873d4"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "现在是2026年9月19日（星期六）上午 8:56。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "d4d358d0-dd2a-4eb7-930c-b6a2cb627b3a",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "广州天气怎么样？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "8fb9f691-4811-422e-8cb9-8ba126efbd83"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "广州当前天气：晴，温度26°C，湿度93%。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]

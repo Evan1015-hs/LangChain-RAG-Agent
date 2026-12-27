@@ -1,0 +1,177 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "现在几点？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "cb94b056-552a-4bcf-919a-55481e0acd71"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "现在是2026年9月19日，星期六，上午10:44。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "259c2804-f920-413a-a64c-4488c43161b9",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "1205*1015",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "7d8f5c49-dd6d-43d9-a58f-1c13cf182996"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "1205 × 1015 = **1,223,075**",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "5e16ab95-0529-4dc0-9812-fd1a7e3d1e66",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "556+144",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "520e578d-caf7-4271-8f08-952446989aca"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "556 + 144 = **700**",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "9a09220b-00b6-4e84-b7de-7a6a80782fb6",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "78-99",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "04f1d618-73a0-4260-aa16-4fa2de178c92"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "78 - 99 = **-21**",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "6bd0bb69-8ae3-48fd-8fc2-84ac53c21d92",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "913/5",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "82786ce5-9adb-4df5-bdd6-a10c48a378ff"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "913 ÷ 5 = **182.6**",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "c64c88df-3dd8-4b2a-98dc-33b83b797d78",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "（已附带 1 个文件：小回.jpg）",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "3d2c7528-3020-4fd3-84f5-079e10847d32"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "我看到你上传了一张图片，不过我目前还无法查看或分析图片内容哦。你可以用文字描述一下图片里有什么，或者告诉我你想了解关于这张图的什么信息，我会尽力帮你的！",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": "23393512-e165-4248-b9a7-99f7a2468b02",
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  },
+  {
+    "type": "human",
+    "data": {
+      "content": "（已附带 1 个文件：信.docx）",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "c79608fa-c63d-4620-819f-b5b1ed3ead6d"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "抱歉，我目前无法直接查看或读取你上传的 .docx 文件内容。\n\n你可以把文档里需要处理的关键文字复制粘贴发给我，或者告诉我你想针对这份文档做什么（比如总结、修改、提取信息等），我会尽力协助你！",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]

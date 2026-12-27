@@ -1,0 +1,27 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "token 是什么？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "165cd813-ebe2-431b-a43d-11a89d15b588"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "Token 是 AI 读取、处理信息的最小单位。AI 不会逐字读取文本，而是把文字切割成固定小块来运算：\n\n- **中文**：1 个汉字约占用 1~2 个 Token\n- **英文**：1 个单词约占用 1 个 Token\n\n掌握 Token 有两大实用意义：\n\n1. **计费依据**：绝大多数 AI 服务按 Token 消耗量收费，输入 + 回复总 Token 越多，成本越高；高端大模型 Token 单价更贵。\n2. **处理上限**：每款模型能一次性承载的 Token 总量存在硬性上限，超出上限会丢失前文内容、无法完整处理文本。",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]

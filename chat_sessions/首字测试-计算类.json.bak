@@ -1,0 +1,27 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "1015*1205 等于多少？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "7b11f430-cf93-4f3c-9c05-45f7925e7c60"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "1015 × 1205 = **1,223,075**",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]

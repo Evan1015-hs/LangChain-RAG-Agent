@@ -1,0 +1,27 @@
+[
+  {
+    "type": "human",
+    "data": {
+      "content": "不存在的城市xyz今天天气怎么样？",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "human",
+      "name": null,
+      "id": "96844eb0-71b6-4f82-a456-ba4666d004b3"
+    }
+  },
+  {
+    "type": "ai",
+    "data": {
+      "content": "“xyz”不是一个有效的城市，所以查不到天气哦。请告诉我一个国内真实城市的名称吧！",
+      "additional_kwargs": {},
+      "response_metadata": {},
+      "type": "ai",
+      "name": null,
+      "id": null,
+      "tool_calls": [],
+      "invalid_tool_calls": [],
+      "usage_metadata": null
+    }
+  }
+]
